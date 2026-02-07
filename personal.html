@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protocolo de Força | Alta Performance</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-neon': '#D2F802',
+            'brand-dark': '#050505',
+            'brand-gray': '#121212',
+          },
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          animation: {
+            'marquee': 'marquee 25s linear infinite',
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-100%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600&family=Oswald:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* Ruído de fundo (Texture) */
+    .bg-noise {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Texto Vazado */
+    .text-stroke {
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+      color: transparent;
+    }
+
+    /* Animações de Scroll */
+    .reveal-text {
+      transform: translateY(30px);
+      opacity: 0;
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-text.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Link Hover Effect */
+    .hover-underline-animation {
+      position: relative;
+    }
+
+    .hover-underline-animation::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      transform: scaleX(0);
+      height: 1px;
+      bottom: -2px;
+      left: 0;
+      background-color: #D2F802;
+      transform-origin: bottom right;
+      transition: transform 0.25s ease-out;
+    }
+
+    .hover-underline-animation:hover::after {
+      transform: scaleX(1);
+      transform-origin: bottom left;
+    }
+  </style>
+</head>
+
+<body class="bg-brand-dark text-white font-sans antialiased overflow-x-hidden">
+
+  <div class="bg-noise"></div>
+
+  <div id="mobile-menu"
+    class="fixed inset-0 z-[99] bg-black flex flex-col justify-center items-center opacity-0 pointer-events-none transition-all duration-300">
+
+    <button id="close-menu-btn" class="absolute top-6 right-6 text-brand-neon p-4">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <nav class="flex flex-col gap-10 text-center text-4xl font-display font-bold uppercase tracking-wider">
+      <a href="#metodo" class="mobile-link hover:text-brand-neon hover:scale-105 transition-transform">Método</a>
+      <a href="#resultados"
+        class="mobile-link hover:text-brand-neon hover:scale-105 transition-transform">Resultados</a>
+      <a href="#planos" class="mobile-link hover:text-brand-neon hover:scale-105 transition-transform">Consultoria</a>
+      <a href="#contato" class="mobile-link text-brand-neon border-2 border-brand-neon px-10 py-4 mt-8 text-2xl">Aplicar
+        Agora</a>
+    </nav>
+  </div>
+
+  <header id="navbar"
+    class="fixed top-0 w-full z-40 px-6 py-6 transition-all duration-300 mix-blend-difference text-white">
+    <div class="max-w-[1800px] mx-auto flex justify-between items-center">
+
+      <div class="font-display font-bold text-2xl tracking-tighter uppercase leading-none">
+        PRO.<span class="text-brand-neon">LOAD</span>
+      </div>
+
+      <nav class="hidden md:flex gap-8 text-sm font-medium tracking-widest uppercase">
+        <a href="#metodo" class="hover:text-brand-neon transition-colors">Método</a>
+        <!-- Para casos não genericos, um possivel campo de resultados, ou até mesmo comentarios de clientes -->
+        <!-- <a href="#resultados" class="hover:text-brand-neon transition-colors">Resultados</a> -->
+        <a href="#planos" class="hover:text-brand-neon transition-colors">Consultoria</a>
+      </nav>
+
+      <a href="#contato"
+        class="hidden md:block border border-white/20 px-6 py-2 text-xs font-bold tracking-widest uppercase hover:bg-brand-neon hover:text-black hover:border-brand-neon transition-all duration-300">
+        Aplicar agora
+      </a>
+
+      <button id="open-menu-btn" class="md:hidden space-y-2 p-2">
+        <span class="block w-8 h-0.5 bg-white"></span>
+        <span class="block w-8 h-0.5 bg-white"></span>
+      </button>
+    </div>
+  </header>
+
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-10">
+    <div class="absolute inset-0 z-0">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop"
+        class="w-full h-full object-cover opacity-30 md:opacity-40 scale-105" id="hero-image" alt="Background Gym">
+      <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/60 to-transparent"></div>
+    </div>
+
+    <div class="relative z-10 container mx-auto px-6 h-full flex flex-col justify-center">
+      <div class="max-w-4xl mx-auto md:mx-0 text-center md:text-left">
+        <p
+          class="reveal-text text-brand-neon font-bold tracking-[0.2em] md:tracking-[0.3em] uppercase text-xs md:text-base mb-4">
+          Engenharia de Treinamento
+        </p>
+
+        <h1
+          class="reveal-text delay-100 font-display font-bold text-[13vw] md:text-[8rem] lg:text-[9rem] leading-[0.9] md:leading-[0.8] tracking-tighter uppercase mb-6 md:mb-8">
+          PROGRESSÃO<br>
+          <span class="text-stroke">CONSTANTE</span>
+        </h1>
+
+        <p
+          class="reveal-text delay-200 text-gray-300 text-base md:text-xl max-w-lg mx-auto md:mx-0 font-light leading-relaxed">
+          Não é sobre suar. É sobre <strong class="text-white font-semibold">matemática aplicada ao esforço.</strong>
+          Treino baseado em dados, ajuste de cargas e evolução monitorada.
+        </p>
+
+        <div class="md:hidden mt-10 reveal-text delay-300">
+          <a href="#planos"
+            class="bg-brand-neon text-black px-8 py-4 font-bold uppercase tracking-widest text-sm w-full block">
+            Ver Planos
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce text-brand-neon hidden md:block">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+      </svg>
+    </div>
+  </section>
+
+  <div
+    class="bg-brand-neon text-brand-dark overflow-hidden py-3 md:py-4 -rotate-1 scale-105 border-y-4 border-black relative z-20">
+    <div class="flex w-fit">
+      <!-- TODO[]: Fazer ela ser circular, em react pode ser mais facil -->
+      <div
+        class="animate-marquee whitespace-nowrap font-display font-bold text-2xl md:text-4xl uppercase tracking-tighter flex-shrink-0 pr-8">
+        PROGRESSIVE OVERLOAD • HIPERTROFIA REAL • PERFORMANCE MÁXIMA • SEM DESCULPAS • PROGRESSIVE OVERLOAD •
+        HIPERTROFIA REAL • PERFORMANCE MÁXIMA • SEM DESCULPAS •
+      </div>
+      <div
+        class="animate-marquee whitespace-nowrap font-display font-bold text-2xl md:text-4xl uppercase tracking-tighter flex-shrink-0 pr-8">
+        PROGRESSIVE OVERLOAD • HIPERTROFIA REAL • PERFORMANCE MÁXIMA • SEM DESCULPAS • PROGRESSIVE OVERLOAD •
+        HIPERTROFIA REAL • PERFORMANCE MÁXIMA • SEM DESCULPAS •
+      </div>
+    </div>
+  </div>
+
+  <section id="metodo" class="py-20 md:py-32 bg-brand-dark relative overflow-hidden">
+    <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 md:gap-20 items-center">
+
+      <div class="relative order-2 md:order-1">
+        <div
+          class="absolute -top-6 -left-6 md:-top-10 md:-left-10 w-16 h-16 md:w-24 md:h-24 border-t border-l border-brand-neon/50">
+        </div>
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1770&auto=format&fit=crop"
+          class="w-full grayscale contrast-125 brightness-75 rounded-sm" alt="Trainer analyzing data">
+        <div
+          class="absolute -bottom-6 -right-6 md:-bottom-10 md:-right-10 w-16 h-16 md:w-24 md:h-24 border-b border-r border-brand-neon/50">
+        </div>
+      </div>
+
+      <div class="space-y-6 md:space-y-10 order-1 md:order-2">
+        <h2 class="text-4xl md:text-7xl font-display font-bold uppercase tracking-tighter leading-none">
+          A Carga <br><span class="text-brand-neon">Nunca Mente.</span>
+        </h2>
+        <p class="text-gray-400 text-base md:text-lg leading-relaxed font-light">
+          A maioria dos treinos falha no básico: <span
+            class="text-white font-medium border-b border-brand-neon/50">Adaptação Supercompensatória.</span>
+          Meu método não é te dar uma ficha de papel. É um sistema de gestão de carga onde monitoramos volume e
+          intensidade.
+        </p>
+
+        <ul class="space-y-4 pt-4">
+          <li class="flex items-center gap-4 text-lg md:text-xl font-display uppercase tracking-wide">
+            <span class="w-2 h-2 md:w-3 md:h-3 bg-brand-neon block"></span> Periodização Ondulatória
+          </li>
+          <li class="flex items-center gap-4 text-lg md:text-xl font-display uppercase tracking-wide">
+            <span class="w-2 h-2 md:w-3 md:h-3 bg-brand-neon block"></span> Biomecânica Otimizada
+          </li>
+          <li class="flex items-center gap-4 text-lg md:text-xl font-display uppercase tracking-wide">
+            <span class="w-2 h-2 md:w-3 md:h-3 bg-brand-neon block"></span> Feedback Diário
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos" class="py-20 md:py-32 px-6 border-t border-white/5">
+    <div class="max-w-[1800px] mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-20 gap-4">
+        <h2 class="text-5xl md:text-8xl font-display font-bold text-white/10 uppercase">Protocolos</h2>
+        <p class="text-brand-neon uppercase tracking-widest text-xs md:text-sm mb-2 md:mb-4">Escolha seu nível de
+          compromisso</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-4">
+        <div
+          class="group bg-[#0A0A0A] border border-white/5 p-8 md:p-12 hover:bg-white/5 transition duration-500 relative overflow-hidden">
+          <span class="text-3xl md:text-4xl text-white/20 font-display font-bold">01.</span>
+          <h3
+            class="text-2xl md:text-3xl font-display font-bold uppercase mt-4 md:mt-6 mb-4 group-hover:text-brand-neon transition">
+            Consultoria Online</h3>
+          <p class="text-gray-500 mb-8 leading-relaxed text-sm">Direção para quem já sabe treinar. Planilhas, vídeos e
+            ajustes.</p>
+          <ul class="text-sm text-gray-300 space-y-3 mb-8 font-mono border-t border-white/10 pt-4">
+            <li class="flex justify-between"><span>App Exclusivo</span> <span>✓</span></li>
+            <li class="flex justify-between"><span>Análise Técnica</span> <span>✓</span></li>
+          </ul>
+          <a href="#"
+            class="block text-center border border-white/20 py-3 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition">Começar
+            Agora</a>
+        </div>
+
+        <div
+          class="group bg-[#0f0f0f] border border-brand-neon/30 p-8 md:p-12 relative overflow-hidden transform md:-translate-y-4 shadow-2xl shadow-black ring-1 ring-brand-neon/20">
+          <div
+            class="absolute top-0 right-0 bg-brand-neon text-black text-[10px] font-bold px-3 py-1 uppercase tracking-widest">
+            Mais Procurado</div>
+          <span class="text-3xl md:text-4xl text-brand-neon font-display font-bold">02.</span>
+          <h3 class="text-2xl md:text-3xl font-display font-bold uppercase mt-4 md:mt-6 mb-4 text-white">Mentoria
+            Híbrida</h3>
+          <p class="text-gray-400 mb-8 leading-relaxed text-sm">Treino presencial mensal para ajuste fino +
+            acompanhamento online.</p>
+          <ul class="text-sm text-gray-300 space-y-3 mb-8 font-mono border-t border-white/10 pt-4">
+            <li class="flex justify-between"><span>Presencial</span> <span>1x/Mês</span></li>
+            <li class="flex justify-between"><span>Periodização</span> <span>Avançada</span></li>
+          </ul>
+          <a href="#"
+            class="block text-center bg-brand-neon text-black py-4 text-xs font-bold uppercase tracking-widest hover:bg-white transition">Aplicar
+            Vaga</a>
+        </div>
+
+        <div
+          class="group bg-[#0A0A0A] border border-white/5 p-8 md:p-12 hover:bg-white/5 transition duration-500 relative overflow-hidden">
+          <span class="text-3xl md:text-4xl text-white/20 font-display font-bold">03.</span>
+          <h3
+            class="text-2xl md:text-3xl font-display font-bold uppercase mt-4 md:mt-6 mb-4 group-hover:text-brand-neon transition">
+            Personal Presencial</h3>
+          <p class="text-gray-500 mb-8 leading-relaxed text-sm">Acompanhamento VIP. Eu carrego as anilhas e garanto a
+            falha.</p>
+          <ul class="text-sm text-gray-300 space-y-3 mb-8 font-mono border-t border-white/10 pt-4">
+            <li class="flex justify-between"><span>Atendimento</span> <span>Exclusivo</span></li>
+            <li class="flex justify-between"><span>Vagas</span> <span>Limitadas</span></li>
+          </ul>
+          <a href="#"
+            class="block text-center border border-white/20 py-3 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition">Consultar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contato"
+    class="relative py-24 md:py-40 px-6 overflow-hidden flex items-center justify-center bg-brand-gray">
+    <div class="absolute inset-0"
+      style="background-image: radial-gradient(#333 1px, transparent 1px); background-size: 30px 30px; opacity: 0.1">
+    </div>
+
+    <div class="relative z-10 text-center max-w-4xl mx-auto">
+      <h2
+        class="text-5xl md:text-9xl font-display font-bold uppercase tracking-tighter mb-6 md:mb-8 mix-blend-overlay opacity-50">
+        Transforme
+      </h2>
+      <p class="text-lg md:text-2xl text-gray-400 mb-10 md:mb-12 font-light max-w-xl mx-auto px-4">
+        Se você está disposto a seguir dados, não sentimentos, eu tenho o mapa.
+      </p>
+      <a href="https://wa.me/"
+        class="inline-flex items-center justify-center px-10 py-5 bg-brand-neon text-black font-display font-bold text-lg uppercase tracking-widest hover:scale-105 transition-transform duration-200 shadow-[0_0_20px_rgba(210,248,2,0.3)]">
+        Iniciar Conversa
+      </a>
+    </div>
+  </section>
+
+  <footer class="bg-black border-t border-white/10 py-10 px-6">
+    <div
+      class="max-w-[1800px] mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+      <div class="font-display font-bold text-xl uppercase">
+        PRO.<span class="text-brand-neon">LOAD</span>
+      </div>
+      <p class="text-gray-600 text-[10px] md:text-xs uppercase tracking-widest order-3 md:order-2">
+        © 2026 Todos os direitos reservados.
+      </p>
+      <div class="flex gap-6 order-2 md:order-3">
+        <a href="#" class="text-gray-500 hover:text-white transition text-sm">Instagram</a>
+        <a href="#" class="text-gray-500 hover:text-white transition text-sm">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal-text').forEach(el => observer.observe(el));
+
+      window.addEventListener('scroll', () => {
+        const scrolled = window.scrollY;
+        const heroImage = document.getElementById('hero-image');
+        if (heroImage && window.innerWidth > 768) {
+          heroImage.style.transform = `scale(1.05) translateY(${scrolled * 0.4}px)`;
+        }
+      });
+
+      const openBtn = document.getElementById('open-menu-btn');
+      const closeBtn = document.getElementById('close-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      const links = document.querySelectorAll('.mobile-link');
+
+      openBtn.addEventListener('click', () => {
+        menu.classList.remove('opacity-0', 'pointer-events-none');
+        menu.classList.add('opacity-100', 'pointer-events-auto');
+        document.body.style.overflow = 'hidden';
+      });
+
+      const closeMenu = () => {
+        menu.classList.remove('opacity-100', 'pointer-events-auto');
+        menu.classList.add('opacity-0', 'pointer-events-none');
+        document.body.style.overflow = 'auto';
+      };
+
+      closeBtn.addEventListener('click', closeMenu);
+
+      links.forEach(link => {
+        link.addEventListener('click', closeMenu);
+      });
+
+      const navbar = document.getElementById('navbar');
+
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+          navbar.classList.add('bg-zinc-950/90', 'backdrop-blur-md', 'border-b', 'border-white/10', 'py-4');
+          navbar.classList.remove('mix-blend-difference', 'py-6', 'bg-transparent');
+        } else {
+          // TOPO
+          navbar.classList.remove('bg-zinc-950/90', 'backdrop-blur-md', 'border-b', 'border-white/10', 'py-4');
+          navbar.classList.add('mix-blend-difference', 'py-6', 'bg-transparent');
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
